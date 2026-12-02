@@ -154,8 +154,9 @@ export default function App() {
       act('quit')
       // the first note to fall (我, stage 0) can lead to stamp: the resignation letter needs a stamp
       if (wasStage === 0) offer('clack', 'quit', () => g.noteAt(), 2600)
-      // the card: the note in mid-fall, received by the one who just quit
-      window.setTimeout(() => sharePeak('clack', { snap: g.snapshot(), data: { ...data(), s: wasStage } }), 450)
+      // the card: the note in mid-fall, received by the one who just quit. When 我 falls the card is quiet (no
+      // slip): the quit bubble to stamp has the floor, and a slip would close it.
+      window.setTimeout(() => sharePeak('clack', { snap: g.snapshot(), data: { ...data(), s: wasStage } }, wasStage === 0), 450)
       window.setTimeout(() => {
         s.stage = wasStage + 1
         save('clack.stage', s.stage)
