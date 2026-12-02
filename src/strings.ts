@@ -23,6 +23,7 @@ const en = {
   clack_g8: "“{e}” has resigned.",
   clack_g9: "The position has been filled: {x}.",
   clack_g10: "The AI has not resigned. The AI does not resign.",
+  clack_rival: "Someone took {h} hits for “{a}”. Who takes them at yours?",
 }
 
 const zhCN: typeof en = {
@@ -44,6 +45,7 @@ const zhCN: typeof en = {
   clack_g8: "「{e}」离职了。",
   clack_g9: "岗位已补上：{x}。",
   clack_g10: "AI 没有离职。AI 不会离职。",
+  clack_rival: "有人替「{a}」挨了 {h} 下。你们那儿谁挨？",
 }
 
 const es: typeof en = {
@@ -65,6 +67,7 @@ const es: typeof en = {
   clack_g8: "«{e}» ha dimitido.",
   clack_g9: "Puesto cubierto: {x}.",
   clack_g10: "La IA no ha dimitido. La IA no dimite.",
+  clack_rival: "Alguien encajó {h} golpes por «{a}». ¿Quién los encaja en tu empresa?",
 }
 
 const fr: typeof en = {
@@ -86,6 +89,7 @@ const fr: typeof en = {
   clack_g8: "« {e} » a démissionné.",
   clack_g9: "Le poste est pourvu : {x}.",
   clack_g10: "L’IA n’a pas démissionné. L’IA ne démissionne pas.",
+  clack_rival: "Quelqu’un a encaissé {h} coups pour « {a} ». Chez vous, qui encaisse ?",
 }
 
 const ja: typeof en = {
@@ -107,6 +111,7 @@ const ja: typeof en = {
   clack_g8: "「{e}」が退職しました。",
   clack_g9: "後任が決まりました：{x}。",
   clack_g10: "AIは退職していません。AIは退職しません。",
+  clack_rival: "誰かが「{a}」の代わりに {h} 回くらった。あなたの会社では誰が？",
 }
 
 export default { en, 'zh-CN': zhCN, es, fr, ja } as const

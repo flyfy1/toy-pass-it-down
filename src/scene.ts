@@ -34,59 +34,66 @@ function rodStops(g: CanvasGradient) {
 export function drawRoom(c: CanvasRenderingContext2D, L: Layout, slogan: string[], cjk: boolean) {
   const { x0, x1, y0, y1 } = L
   const w = x1 - x0
+  const D = L.desk
   // ---- wall ----
-  let g = c.createLinearGradient(0, y0, 0, DESK_Y)
+  let g = c.createLinearGradient(0, y0, 0, D)
   g.addColorStop(0, '#2A3138')
   g.addColorStop(1, '#1E242A')
   c.fillStyle = g
-  c.fillRect(x0, y0, w, DESK_Y - y0)
+  c.fillRect(x0, y0, w, D - y0)
   // the window's glow, off to the left
   g = c.createRadialGradient(x0 - 60, 330, 10, x0 - 60, 330, 420)
   g.addColorStop(0, 'rgba(126,152,186,0.34)')
   g.addColorStop(0.45, 'rgba(96,120,150,0.12)')
   g.addColorStop(1, 'rgba(96,120,150,0)')
   c.fillStyle = g
-  c.fillRect(x0, y0, w, DESK_Y - y0)
+  c.fillRect(x0, y0, w, D - y0)
   // the cradle lights the wall behind it a little
-  g = c.createRadialGradient(195, 520, 20, 195, 520, 260)
+  g = c.createRadialGradient(195, D - 150, 20, 195, D - 150, 260)
   g.addColorStop(0, 'rgba(200,215,230,0.07)')
   g.addColorStop(1, 'rgba(200,215,230,0)')
   c.fillStyle = g
-  c.fillRect(x0, y0, w, DESK_Y - y0)
-  drawSlogan(c, L, slogan, cjk)
+  c.fillRect(x0, y0, w, D - y0)
+  if (!L.og) drawSlogan(c, L, slogan, cjk)
 
   // ---- desk ----
-  g = c.createLinearGradient(0, DESK_Y, 0, y1)
+  g = c.createLinearGradient(0, D, 0, y1)
   g.addColorStop(0, '#4A372B')
   g.addColorStop(0.08, '#3B2A20')
   g.addColorStop(1, '#22170F')
   c.fillStyle = g
-  c.fillRect(x0, DESK_Y, w, y1 - DESK_Y)
-  // grain: long faint streaks, converging a little toward the far edge
+  c.fillRect(x0, D, w, y1 - D)
+  // grain: long faint streaks across the whole width
   const r = rng(11)
   c.lineWidth = 0.6
-  for (let i = 0; i < 46; i++) {
-    const yy = DESK_Y + 3 + Math.pow(r(), 1.4) * (y1 - DESK_Y)
+  const n = Math.round(46 * Math.max(1, w / 390))
+  for (let i = 0; i < n; i++) {
+    const yy = D + 3 + Math.pow(r(), 1.4) * (y1 - D)
     c.strokeStyle = r() < 0.5 ? 'rgba(20,12,8,0.35)' : 'rgba(110,80,58,0.18)'
     c.beginPath()
-    const xa = x0 + r() * w * 0.6 - 40
+    const xa = x0 + r() * w - 160
     c.moveTo(xa, yy)
     c.bezierCurveTo(xa + 80, yy + r() * 2 - 1, xa + 180, yy + r() * 3 - 1.5, xa + 160 + r() * 300, yy + r() * 2 - 1)
     c.stroke()
   }
   // the window, reflected dimly on the varnish
-  g = c.createRadialGradient(x0 + 20, DESK_Y + 40, 5, x0 + 20, DESK_Y + 40, 220)
+  g = c.createRadialGradient(x0 + 20, D + 40, 5, x0 + 20, D + 40, 220)
   g.addColorStop(0, 'rgba(140,165,200,0.12)')
   g.addColorStop(1, 'rgba(140,165,200,0)')
   c.fillStyle = g
-  c.fillRect(x0, DESK_Y, w, y1 - DESK_Y)
+  c.fillRect(x0, D, w, y1 - D)
   // the far edge of the desk against the wall
   c.fillStyle = 'rgba(0,0,0,0.45)'
-  c.fillRect(x0, DESK_Y - 1, w, 1.5)
+  c.fillRect(x0, D - 1, w, 1.5)
   c.fillStyle = 'rgba(150,120,95,0.25)'
-  c.fillRect(x0, DESK_Y + 0.5, w, 1)
+  c.fillRect(x0, D + 0.5, w, 1)
 
+  // the cradle's frame, in cradle units
+  c.save()
+  const { dpr } = L
+  c.setTransform(dpr * L.ck, 0, 0, dpr * L.ck, dpr * L.cox, dpr * L.coy)
   drawFrame(c)
+  c.restore()
   drawPad(c)
   drawCup(c)
   drawKeyboard(c, L)
@@ -142,6 +149,9 @@ function drawSlogan(c: CanvasRenderingContext2D, L: Layout, lines: string[], cjk
   c.restore()
 }
 
+/** the far edge of the slab's top face (cradle units); the ball shadows sit between it and BASE_Y */
+export const SLAB_TOP = BASE_Y - 6
+
 function drawFrame(c: CanvasRenderingContext2D) {
   // the base slab: black walnut, matt, one soft highlight along its top edge
   const bx0 = RAIL.x0 - 22
@@ -151,11 +161,25 @@ function drawFrame(c: CanvasRenderingContext2D) {
   c.ellipse(195, DESK_Y + 3, (bx1 - bx0) / 2 + 14, 6, 0, 0, Math.PI * 2)
   c.fill()
   let g = c.createLinearGradient(0, BASE_Y, 0, DESK_Y)
-  g.addColorStop(0, '#2E231D')
-  g.addColorStop(0.12, '#1F1813')
-  g.addColorStop(1, '#130E0B')
+  g.addColorStop(0, '#3A2C23')
+  g.addColorStop(0.12, '#2A2019')
+  g.addColorStop(1, '#18110D')
   c.fillStyle = g
   roundRect(c, bx0, BASE_Y, bx1 - bx0, DESK_Y - BASE_Y, 2.5)
+  c.fill()
+  // the slab's top face, seen just above edge-on: lit walnut, a little lighter toward the window. The balls'
+  // shadows fall on it (drawn per frame).
+  g = c.createLinearGradient(bx0, 0, bx1, 0)
+  g.addColorStop(0, '#6A5140')
+  g.addColorStop(0.5, '#5A4435')
+  g.addColorStop(1, '#46352A')
+  c.fillStyle = g
+  c.beginPath()
+  c.moveTo(bx0 + 3, SLAB_TOP)
+  c.lineTo(bx1 - 3, SLAB_TOP)
+  c.lineTo(bx1, BASE_Y)
+  c.lineTo(bx0, BASE_Y)
+  c.closePath()
   c.fill()
   g = c.createLinearGradient(bx0, 0, bx1, 0)
   g.addColorStop(0, 'rgba(160,130,105,0.15)')
@@ -180,7 +204,7 @@ function drawFrame(c: CanvasRenderingContext2D) {
     g = c.createLinearGradient(px - 2.5, 0, px + 2.5, 0)
     rodStops(g)
     c.fillStyle = g
-    c.fillRect(px - 2.5, RAIL.y, 5, BASE_Y - RAIL.y + 1)
+    c.fillRect(px - 2.5, RAIL.y, 5, SLAB_TOP + 3 - RAIL.y)
     // the window glints down the post's left edge
     c.fillStyle = 'rgba(150,180,220,0.35)'
     c.fillRect(px - 2.2, RAIL.y + 30, 0.6, 120)
@@ -188,7 +212,7 @@ function drawFrame(c: CanvasRenderingContext2D) {
     g = c.createLinearGradient(px - 5, 0, px + 5, 0)
     rodStops(g)
     c.fillStyle = g
-    roundRect(c, px - 5, BASE_Y - 4, 10, 4.5, 1)
+    roundRect(c, px - 5, SLAB_TOP - 1, 10, 4.5, 1)
     c.fill()
   }
   // the rail (two rods seen as one): light, dark, light from top to bottom, with round ends
